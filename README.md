@@ -1,9 +1,28 @@
 # mecanum_car
 
+![ROS Noetic](https://img.shields.io/badge/ROS-Noetic-22314E?style=flat-square&logo=ros&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
+![Gazebo](https://img.shields.io/badge/Gazebo-simulation-FF6F00?style=flat-square)
+
 메카넘 휠 AGV용 ROS Noetic 패키지. Gazebo 시뮬레이션 환경에서 IR 라인 트레이싱과 초음파 장애물 정지를
 수행하고, 키보드 teleop으로 메카넘 특유의 전방향 주행(평행이동·대각선 이동)을 제어한다.
 
-## 구성
+## System overview
+
+`launch/line_tracking.launch` 의 노드와 `urdf/agv.urdf` 의 Gazebo 플러그인 토픽 기준입니다. teleop 노드는 launch 에 없고 별도 터미널에서 실행합니다.
+
+```mermaid
+flowchart LR
+    IR["IR 카메라 2개<br/>L_front · R_front"] -->|"/ir_sensor/*/image_raw"| LT["line_tracer.py<br/>PID 라인 트레이싱"]
+    US["초음파 전/후방"] -->|"/ultrasonic/front · rear"| OD["obstacle_detector.py<br/>30 cm 이내 판정"]
+    OD -->|/obstacle_status| LT
+    LT -->|/cmd_vel| AGV["Gazebo AGV<br/>libgazebo_ros_planar_move"]
+    KB["키보드"] --> TELEOP["mecanum_teleop.py<br/>mecanum_controller.py"]
+    TELEOP -->|/cmd_vel| AGV
+```
+
+## Folder structure
 
 ```
 mecanum_car/
